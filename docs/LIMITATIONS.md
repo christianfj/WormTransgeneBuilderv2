@@ -8,6 +8,7 @@ This is a beta release. Please check designs before ordering synthesis.
 * Methylation (Dam/Dcm) is ignored.
 * The Twist check follows a short list of rules read from Twist's pages on 2026-10-14 (homopolymers, global and local GC, direct repeats, length, ccdB; not tandem repeats or hairpins, and not Twist's complexity score); the vendor's own checks decide whether a sequence can be made.
 * Input is limited to 20,000 characters (20 kb).
+* **The colored sequence display needs an internet connection.** The sequence viewer (the open-source `sequence-viewer` library of the SIB Swiss Institute of Bioinformatics, https://github.com/calipho-sib/sequence-viewer) is loaded from the content-delivery network jsDelivr when a result is shown. It is pinned to a fixed commit (`273910bf9152e31350c45a5e404342f7dbde70fb`) so that it cannot change under an archived release, but if the network, jsDelivr or that repository are unavailable in the future, the colored display will not appear (the numbers and the GenBank download are separate). The library declares no licence, so it is not bundled with the app. Everything else, including all calculations, runs on the computer that runs the app, and sequences are not sent anywhere.
 
 **Cases where a request cannot be met**
 * Some restriction sites cannot be removed without changing the protein (for example `ACNGT` in a Thr-Val pair). The app warns and lists them.

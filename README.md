@@ -29,15 +29,21 @@ is in [docs/METHODS.md](docs/METHODS.md).
 
 ## Run it yourself
 
-### With Docker (recommended: the same software as the published version)
+### Quick start: on your own computer, with Docker Desktop (no programming needed)
 
-```sh
-docker run --rm -p 3838:3838 ghcr.io/christianfj/wormtransgenebuilderv2:latest
-```
+1. Install **Docker Desktop** (free) from <https://www.docker.com/products/docker-desktop/> and open it.
+2. Paste this line into a terminal (Terminal on a Mac, PowerShell on Windows):
+   ```sh
+   docker run -d --name wormtransgenebuilder -p 3838:3838 ghcr.io/christianfj/wormtransgenebuilderv2:latest
+   ```
+3. Open <http://localhost:3838> in your web browser.
 
-Then open <http://localhost:3838>. For a specific, archived version use its tag instead of `latest`
-(for example `:v2.0.0`). A saved copy of every release is also attached to the release on GitHub (and
-deposited on Zenodo); see [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md).
+The first start downloads about 500 MB. Afterwards you start and stop the app with the buttons in Docker Desktop. The step-by-step
+guide for biologists, with how to install Docker Desktop, how to update and what to do when something goes wrong, is in
+**[docs/QUICKSTART.md](docs/QUICKSTART.md)**. The colored sequence display needs an internet connection; the calculations do not.
+For an exact, archived version use a version tag instead of `latest` (for example `:v2.0.0`; saved copies of every release are attached
+to the release on GitHub and deposited on Zenodo; see [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md)). The image runs on Intel/AMD
+computers and, from version 2.0.1, natively on Apple Silicon Macs.
 
 ### From R
 
@@ -54,6 +60,7 @@ run_app()
 
 ## Documentation
 
+* [docs/QUICKSTART.md](docs/QUICKSTART.md): run it on your own computer, step by step (for biologists).
 * [docs/METHODS.md](docs/METHODS.md): what each step does and the references behind it.
 * [docs/DATA.md](docs/DATA.md): the data tables the app uses and where they come from.
 * [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md): exact versions, how to run an archived image, how to run the tests.

@@ -101,3 +101,11 @@ test_that("every real enzyme in the table can be searched without error", {
     expect_no_error(enzyme_matches(enz$Site[i], "ATGGCTAAAGGTACCGAATTCTAA"))
   }
 })
+
+test_that("the sequence viewer script is loaded from a fixed commit, not from a moving branch", {
+  # The viewer (calipho-sib/sequence-viewer) is loaded from the internet. "@master" would change if that project changed,
+  # which would change an archived release; the commit below gave byte-identical output (md5 0269c3e7...) on 2026-11-26.
+  html <- as.character(generate_sequence_viewer("v", "ATGGCTAAATAA", 1, 3, "#a9dfbf", "Start", "misc_feature"))
+  expect_match(html, "sequence-viewer@273910bf9152e31350c45a5e404342f7dbde70fb/dist/sequence-viewer.min.js", fixed = TRUE)
+  expect_false(grepl("sequence-viewer@master", html, fixed = TRUE))
+})
