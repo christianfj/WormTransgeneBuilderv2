@@ -1,4 +1,4 @@
-# WormTransgeneBuilder 2.0.1 (in preparation)
+# WormTransgeneBuilder 2.0.1 (2026-11-29)
 * **Apple Silicon:** the Docker image is now built and tested for both Intel/AMD (amd64) and Apple Silicon (arm64) computers and published under one name; each release carries a saved copy of each. Nothing in the app's results changes.
 * **Quick start** for biologists (`docs/QUICKSTART.md`) and the recipe used for the public server (`docs/DEPLOYMENT.md`).
 * **The colored sequence display is now written by the app itself** (plain HTML and CSS) instead of by a third-party JavaScript library that was loaded from the internet. It looks the same (lines of 100 bases in groups of 10, line numbers, highlights, underlines, hover text, legend), works without an internet connection, cannot change under an archived release, and escapes odd characters in names. No change in sequences, scores or downloads. `dev/compare_viewer.R` draws the old and the new display one above the other.

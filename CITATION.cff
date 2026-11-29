@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it as below. A manuscript describing the tool is in preparation; this file will be updated with its reference when it is available."
 title: "WormTransgeneBuilder: an online app for comprehensive C. elegans transgene design"
 type: software
-version: 2.0.0
-date-released: 2026-10-14
+version: 2.0.1
+date-released: 2026-11-29
 license: GPL-3.0-only
 repository-code: "https://github.com/christianfj/WormTransgeneBuilderv2"
 url: "https://www.wormbuilder.org/transgenebuilder/"
@@ -11,7 +11,7 @@ doi: 10.5281/zenodo.23395184
 identifiers:
   - type: doi
     value: 10.5281/zenodo.23395185
-    description: "Version 2.0.0 (this version)"
+    description: "Version 2.0.0"
   - type: doi
     value: 10.5281/zenodo.23395184
     description: "All versions (always the latest)"

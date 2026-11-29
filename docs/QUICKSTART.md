@@ -69,7 +69,7 @@ docker run -d --name wormtransgenebuilder -p 3838:3838 ghcr.io/christianfj/wormt
 ```
 
 For a design that must be reproducible exactly, use a fixed version instead of `latest`, for example
-`ghcr.io/christianfj/wormtransgenebuilderv2:v2.0.0`, and quote that version with your methods (it is also printed on the **About** tab).
+`ghcr.io/christianfj/wormtransgenebuilderv2:v2.0.1`, and quote that version with your methods (it is also printed on the **About** tab).
 All versions are listed on the GitHub page, and every version is archived on Zenodo (doi:10.5281/zenodo.23395184).
 
 ## If something goes wrong

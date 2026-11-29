@@ -1,6 +1,6 @@
 Package: WormTransgeneBuilder
 Title: C. elegans Transgene Optimization and Design
-Version: 2.0.0
+Version: 2.0.1
 Authors@R: 
     c(person(given = "Christian",
              family = "Frøkjær-Jensen",

@@ -41,7 +41,7 @@ is in [docs/METHODS.md](docs/METHODS.md).
 The first start downloads about 500 MB. Afterwards you start and stop the app with the buttons in Docker Desktop. The step-by-step
 guide for biologists, with how to install Docker Desktop, how to update and what to do when something goes wrong, is in
 **[docs/QUICKSTART.md](docs/QUICKSTART.md)**. Once the image is downloaded, the app needs no internet connection.
-For an exact, archived version use a version tag instead of `latest` (for example `:v2.0.0`; saved copies of every release are attached
+For an exact, archived version use a version tag instead of `latest` (for example `:v2.0.1`; saved copies of every release are attached
 to the release on GitHub and deposited on Zenodo; see [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md)). The image runs on Intel/AMD
 computers and, from version 2.0.1, natively on Apple Silicon Macs.
 
