@@ -22,22 +22,28 @@ Paste a coding sequence (DNA or protein, up to 20 kb) and choose what to do with
 | **Gene architecture** | Ribosome-binding-site optimization (ViennaRNA) · consensus start (aaaaATG) · native or synthetic introns · 5' and 3' UTRs · promoters (38 validated 300 bp promoters, grouped by neuron and tissue) |
 | **Synthesis checks** | Twist Bioscience guidelines, standard and high complexity separately (homopolymers, global and local GC content, repeats, length, ccdB) |
 
-The result is shown in a sequence viewer (promoter, UTRs, tags, introns, piRNA and enzyme sites, non-optimal
+The result is shown in a colored sequence display (promoter, UTRs, tags, introns, piRNA and enzyme sites, non-optimal
 codons) and can be downloaded as an annotated GenBank file (opens in ApE, Benchling and similar programs).
 The amino-acid sequence is never changed by the optimization steps. How each step works, with references,
 is in [docs/METHODS.md](docs/METHODS.md).
 
 ## Run it yourself
 
-### With Docker (recommended: the same software as the published version)
+### Quick start: on your own computer, with Docker Desktop (no programming needed)
 
-```sh
-docker run --rm -p 3838:3838 ghcr.io/christianfj/wormtransgenebuilderv2:latest
-```
+1. Install **Docker Desktop** (free) from <https://www.docker.com/products/docker-desktop/> and open it.
+2. Paste this line into a terminal (Terminal on a Mac, PowerShell on Windows):
+   ```sh
+   docker run -d --name wormtransgenebuilder -p 3838:3838 ghcr.io/christianfj/wormtransgenebuilderv2:latest
+   ```
+3. Open <http://localhost:3838> in your web browser.
 
-Then open <http://localhost:3838>. For a specific, archived version use its tag instead of `latest`
-(for example `:v2.0.0`). A saved copy of every release is also attached to the release on GitHub (and
-deposited on Zenodo); see [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md).
+The first start downloads about 500 MB. Afterwards you start and stop the app with the buttons in Docker Desktop. The step-by-step
+guide for biologists, with how to install Docker Desktop, how to update and what to do when something goes wrong, is in
+**[docs/QUICKSTART.md](docs/QUICKSTART.md)**. Once the image is downloaded, the app needs no internet connection.
+For an exact, archived version use a version tag instead of `latest` (for example `:v2.0.0`; saved copies of every release are attached
+to the release on GitHub and deposited on Zenodo; see [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md)). The image runs on Intel/AMD
+computers and, from version 2.0.1, natively on Apple Silicon Macs.
 
 ### From R
 
@@ -54,6 +60,7 @@ run_app()
 
 ## Documentation
 
+* [docs/QUICKSTART.md](docs/QUICKSTART.md): run it on your own computer, step by step (for biologists).
 * [docs/METHODS.md](docs/METHODS.md): what each step does and the references behind it.
 * [docs/DATA.md](docs/DATA.md): the data tables the app uses and where they come from.
 * [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md): exact versions, how to run an archived image, how to run the tests.

@@ -2,7 +2,7 @@
 % Please edit documentation in R/fct_sequence_viewer.R
 \name{generate_sequence_viewer}
 \alias{generate_sequence_viewer}
-\title{Generate Sequence Viewer HTML/JS}
+\title{Generate the Sequence Display (plain HTML and CSS)}
 \usage{
 generate_sequence_viewer(
   div_id,
@@ -11,11 +11,14 @@ generate_sequence_viewer(
   ends = c(),
   colors = c(),
   tooltips = c(),
-  seq_title = "DNA Sequence"
+  seq_title = "DNA Sequence",
+  underline_starts = c(),
+  underline_ends = c(),
+  underline_label = "Non-optimal codon"
 )
 }
 \arguments{
-\item{div_id}{Character string; the unique HTML ID for the target rendering `div`.}
+\item{div_id}{Character string; the unique HTML ID for the container \code{div}.}
 
 \item{sequence}{Character string; the primary DNA or Protein sequence to display.}
 
@@ -27,13 +30,28 @@ generate_sequence_viewer(
 
 \item{tooltips}{Character vector; hover text strings for each annotation.}
 
-\item{seq_title}{Character string; the title displayed above the viewer (e.g., "DNA Sequence").}
+\item{seq_title}{Character string; the title displayed above the sequence (e.g., "DNA Sequence").}
+
+\item{underline_starts, underline_ends}{Numeric vectors; 1-based start and end coordinates of
+regions to underline (for example codons that are not the best codon). An underline is drawn
+on top of any colour annotation in the same place, so both remain visible.}
+
+\item{underline_label}{Character string; legend and hover text for the underlined regions.}
 }
 \value{
-A `shiny::HTML` object containing the `div` and `<script>` tags.
+A \code{shiny::HTML} object containing the container \code{div} and a \verb{<style>} block, or \code{NULL} for an empty sequence.
 }
 \description{
-Constructs the HTML container and injects the corresponding JavaScript
-required to render the calipho-sib sequence-viewer widget. It maps
+Draws a sequence as lines of 100 bases (groups of 10, with line numbers), with coloured
+highlights, underlines, hover text and a legend. It is written by the server as plain HTML and
+CSS: there is no JavaScript library and nothing is loaded from the internet, so it works offline
+and cannot change under an archived release. (Versions up to 2.0.0 used the \code{sequence-viewer}
+library of the SIB Swiss Institute of Bioinformatics, loaded from the internet.) It maps
 annotation coordinates (starts/ends) to specific colors and tooltips.
+}
+\details{
+Each highlighted stretch is a \verb{<span class="wtb-seq-run">} with the attributes \code{data-start} (0-based) and
+\code{data-end} (exclusive) of the whole stretch (a stretch that crosses the end of a line is drawn in
+one piece per line, each with the same attributes), \code{data-bg}, \code{data-underline} and a \code{title} (the
+hover text). The whole sequence is also kept in the \code{data-sequence} attribute of the container.
 }
