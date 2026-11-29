@@ -40,6 +40,13 @@ is_stop_codon <- function(codon) codon %in% c("TAA", "TAG", "TGA")
 
 last_codon <- function(dna) substr(dna, nchar(dna) - 2, nchar(dna))
 
+# The whole sequence shown in the sequence display (generate_sequence_viewer()) is kept in the data-sequence attribute of its container.
+viewer_sequence <- function(html) {
+  html <- paste(html, collapse = "")
+  m <- regmatches(html, regexpr('data-sequence="[^"]*"', html))
+  sub('data-sequence="([^"]*)"', "\\1", m)
+}
+
 # Run the real Shiny server once with simulated inputs and return the optimized
 # sequence exactly as the viewer receives it (introns are lowercase). Used to test
 # behaviour that depends on the server code, such as which random choices it makes.
@@ -58,7 +65,7 @@ run_server_once <- function(method, seq, enzymes = "XhoI", introns = "Synthetic"
     session$setInputs(actionSeq = 1)
     html <<- as.character(output$opt_sequence_viewer$html)
   })
-  gsub("\n", "", sub(".*new Sequence\\('([^']*)'\\).*", "\\1", gsub("\n", "", html)))
+  viewer_sequence(html)
 }
 
 # The lowercase runs of a final sequence, i.e. the inserted introns.
@@ -89,7 +96,7 @@ run_server_downloads <- function(method, seq, extra = list(), enzymes = "XhoI") 
     html <- gsub("\n", "", as.character(output$opt_sequence_viewer$html))
     opt_path <- output$downloadOptGenbank
     ori_path <- output$downloadOriGenbank
-    out <<- list(viewer_seq = sub(".*new Sequence\\('([^']*)'\\).*", "\\1", html),
+    out <<- list(viewer_seq = viewer_sequence(html),
                  opt = readLines(opt_path), ori = readLines(ori_path),
                  opt_name = basename(opt_path), ori_name = basename(ori_path))
   })

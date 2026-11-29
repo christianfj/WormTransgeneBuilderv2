@@ -1,29 +1,38 @@
-#' Generate Sequence Viewer HTML/JS
+#' Generate the Sequence Display (plain HTML and CSS)
 #'
-#' Constructs the HTML container and injects the corresponding JavaScript
-#' required to render the calipho-sib sequence-viewer widget. It maps
+#' Draws a sequence as lines of 100 bases (groups of 10, with line numbers), with coloured
+#' highlights, underlines, hover text and a legend. It is written by the server as plain HTML and
+#' CSS: there is no JavaScript library and nothing is loaded from the internet, so it works offline
+#' and cannot change under an archived release. (Versions up to 2.0.0 used the `sequence-viewer`
+#' library of the SIB Swiss Institute of Bioinformatics, loaded from the internet.) It maps
 #' annotation coordinates (starts/ends) to specific colors and tooltips.
 #'
-#' @param div_id Character string; the unique HTML ID for the target rendering `div`.
+#' Each highlighted stretch is a `<span class="wtb-seq-run">` with the attributes `data-start` (0-based) and
+#' `data-end` (exclusive) of the whole stretch (a stretch that crosses the end of a line is drawn in
+#' one piece per line, each with the same attributes), `data-bg`, `data-underline` and a `title` (the
+#' hover text). The whole sequence is also kept in the `data-sequence` attribute of the container.
+#'
+#' @param div_id Character string; the unique HTML ID for the container `div`.
 #' @param sequence Character string; the primary DNA or Protein sequence to display.
 #' @param starts Numeric vector; the start coordinates for all annotations (1-based).
 #' @param ends Numeric vector; the end coordinates for all annotations (1-based).
 #' @param colors Character vector; hex color codes corresponding to each annotation.
 #' @param tooltips Character vector; hover text strings for each annotation.
-#' @param seq_title Character string; the title displayed above the viewer (e.g., "DNA Sequence").
+#' @param seq_title Character string; the title displayed above the sequence (e.g., "DNA Sequence").
 #' @param underline_starts,underline_ends Numeric vectors; 1-based start and end coordinates of
 #'   regions to underline (for example codons that are not the best codon). An underline is drawn
 #'   on top of any colour annotation in the same place, so both remain visible.
 #' @param underline_label Character string; legend and hover text for the underlined regions.
-#' @return A `shiny::HTML` object containing the `div` and `<script>` tags.
+#' @return A `shiny::HTML` object containing the container `div` and a `<style>` block, or `NULL` for an empty sequence.
 #' @export
 generate_sequence_viewer <- function(div_id, sequence, starts = c(), ends = c(), colors = c(), tooltips = c(), seq_title = "DNA Sequence",
                                      underline_starts = c(), underline_ends = c(), underline_label = "Non-optimal codon") {
   if (is.null(sequence) || sequence == "") return(NULL)
 
   sequence_length <- nchar(sequence)
-  coverage_str <- ""
-  legend_str <- ""
+
+  matches_df <- data.frame(start = integer(), end = integer(), color = character(), tooltip = character(), underline = logical())
+  unique_legends <- data.frame(name = character(), color = character(), underscore = logical())
 
   if (length(starts) > 0 || length(underline_starts) > 0) {
     color_map <- rep(NA, sequence_length)
@@ -92,17 +101,6 @@ generate_sequence_viewer <- function(div_id, sequence, starts = c(), ends = c(),
       ))
     }
 
-    if (nrow(matches_df) > 0) {
-      cov_lines <- sapply(1:nrow(matches_df), function(i) {
-        bg <- if (is.na(matches_df$color[i])) "transparent" else matches_df$color[i]
-        paste0("{start: ", matches_df$start[i], ", end: ", matches_df$end[i],
-               ", color: \"black\", bgcolor: \"", bg,
-               "\", underscore: ", tolower(matches_df$underline[i]),
-               ", tooltip: \"", matches_df$tooltip[i], "\"}")
-      })
-      coverage_str <- paste(cov_lines, collapse = ",\n")
-    }
-
     if ("#ccd1d1" %in% color_map) {
       colors <- c(colors, "#ccd1d1")
       tooltips <- c(tooltips, "Multiple Annotations")
@@ -113,51 +111,88 @@ generate_sequence_viewer <- function(div_id, sequence, starts = c(), ends = c(),
       legend_df <- rbind(legend_df, data.frame(name = underline_label, color = "#ffffff", underscore = TRUE))
     }
     unique_legends <- unique(legend_df)
-    if (nrow(unique_legends) > 0) {
-      leg_lines <- sapply(1:nrow(unique_legends), function(i) {
-        paste0("{name: \"", unique_legends$name[i], "\", color: \"", unique_legends$color[i],
-               "\", underscore: ", tolower(unique_legends$underscore[i]), "}")
-      })
-      legend_str <- paste(leg_lines, collapse = ",\n")
+  }
+
+  esc <- function(x) {
+    x <- as.character(x); x[is.na(x)] <- ""
+    x <- gsub("&", "&amp;", x, fixed = TRUE); x <- gsub("<", "&lt;", x, fixed = TRUE)
+    x <- gsub(">", "&gt;", x, fixed = TRUE); gsub("\"", "&quot;", x, fixed = TRUE)
+  }
+  chars_per_line <- 100L
+  group_size <- 10L
+
+  # The stretches of the sequence in order: the highlighted runs and the plain stretches between them.
+  seg_start <- integer(0); seg_end <- integer(0); seg_run <- integer(0)   # seg_run: row of matches_df, or 0 for plain
+  prev_end <- 0L
+  for (i in seq_len(nrow(matches_df))) {
+    if (matches_df$start[i] > prev_end) { seg_start <- c(seg_start, prev_end); seg_end <- c(seg_end, matches_df$start[i]); seg_run <- c(seg_run, 0L) }
+    seg_start <- c(seg_start, matches_df$start[i]); seg_end <- c(seg_end, matches_df$end[i]); seg_run <- c(seg_run, i)
+    prev_end <- matches_df$end[i]
+  }
+  if (prev_end < sequence_length) { seg_start <- c(seg_start, prev_end); seg_end <- c(seg_end, sequence_length); seg_run <- c(seg_run, 0L) }
+
+  # The text of the bases ps+1 .. pe (0-based start, exclusive end), in groups of 10 counted from the start of the line.
+  group_text <- function(ps, pe) {
+    first <- ps + (group_size - ps %% group_size)
+    inner <- if (first < pe) seq(first, pe - 1L, by = group_size) else integer(0)
+    cuts <- c(ps, inner, pe)
+    esc(paste(substring(sequence, cuts[-length(cuts)] + 1L, cuts[-1]), collapse = " "))
+  }
+
+  n_lines <- (sequence_length - 1L) %/% chars_per_line + 1L
+  line_html <- rep("", n_lines)
+  for (k in seq_along(seg_start)) {
+    s0 <- seg_start[k]; e0 <- seg_end[k]
+    inner <- if ((s0 %/% chars_per_line + 1L) * chars_per_line < e0) seq((s0 %/% chars_per_line + 1L) * chars_per_line, e0 - 1L, by = chars_per_line) else integer(0)
+    ps_all <- c(s0, inner); pe_all <- c(inner, e0)
+    for (j in seq_along(ps_all)) {
+      ps <- ps_all[j]; pe <- pe_all[j]
+      txt <- group_text(ps, pe)
+      if (seg_run[k] > 0L) {
+        m <- matches_df[seg_run[k], ]
+        bg <- if (is.na(m$color)) "transparent" else m$color
+        txt <- paste0('<span class="wtb-seq-run', if (isTRUE(m$underline)) " wtb-seq-ul" else "", '" data-start="', m$start, '" data-end="', m$end,
+                      '" data-bg="', esc(bg), '" data-underline="', tolower(isTRUE(m$underline)), '"',
+                      if (!is.na(m$tooltip)) paste0(' title="', esc(m$tooltip), '"') else "",
+                      ' style="background-color:', esc(bg), ';">', txt, "</span>")
+      }
+      # the space between two groups of 10 belongs to no highlight when a highlight ends exactly at a group boundary
+      if (pe %% group_size == 0L && pe %% chars_per_line != 0L && pe < sequence_length) txt <- paste0(txt, " ")
+      line_html[ps %/% chars_per_line + 1L] <- paste0(line_html[ps %/% chars_per_line + 1L], txt)
     }
   }
 
+  line_numbers <- (seq_len(n_lines) - 1L) * chars_per_line + 1L
+  lines_html <- paste0('<div class="wtb-seq-line"><span class="wtb-seq-num">', line_numbers, '</span><span class="wtb-seq-text">', line_html, "</span></div>", collapse = "\n")
+
+  legend_html <- ""
+  if (nrow(unique_legends) > 0) {
+    keys <- paste0('<span class="wtb-seq-key"><span class="wtb-seq-dot', ifelse(unique_legends$underscore, " wtb-seq-dot-ul", ""),
+                   '" style="background-color:', esc(unique_legends$color), ';"></span>', esc(unique_legends$name), "</span>", collapse = "")
+    legend_html <- paste0('<div class="wtb-seq-legend">', keys, "</div>")
+  }
+
+  css <- paste0(
+    "<style>",
+    ".wtb-seq{margin:0 0 8px 0;}",
+    ".wtb-seq-title{font-weight:600;font-size:1.05em;margin:8px 0 6px 0;}",
+    ".wtb-seq-box{max-height:400px;overflow:auto;border-top:1px solid #ddd;padding-top:8px;}",
+    ".wtb-seq-line{white-space:pre;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:13px;line-height:1.4;}",
+    ".wtb-seq-num{display:inline-block;box-sizing:content-box;min-width:var(--wtb-num-w,4ch);padding-right:0.6em;margin-right:0.5em;text-align:right;color:#444;border-right:1px solid #ddd;user-select:none;-webkit-user-select:none;}",
+    ".wtb-seq-run{color:#000;}.wtb-seq-ul{text-decoration:underline;}",
+    ".wtb-seq-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 0 3.2em;font-size:12px;font-weight:600;font-style:italic;color:#333;}",
+    ".wtb-seq-key{display:inline-flex;align-items:center;gap:6px;}",
+    ".wtb-seq-dot{display:inline-block;width:18px;height:18px;border-radius:50%;}",
+    ".wtb-seq-dot-ul{border:1px solid #333;box-sizing:border-box;background-image:linear-gradient(#222,#222);background-repeat:no-repeat;background-position:center 62%;background-size:9px 1.5px;}",
+    "</style>")
+
   html_code <- paste0(
-    "<div id=\"", div_id, "\"></div>\n",
-    "<script type=\"text/javascript\">\n",
-    "  function renderSeq_", div_id, "() {\n",
-    "    if (typeof Sequence === 'undefined') return;\n",
-    "    window.seq_", div_id, " = new Sequence('", sequence, "');\n",
-    "    window.seq_", div_id, ".render('#", div_id, "', {\n",
-    "      'title': '", seq_title, "',\n",
-    "      'showLineNumbers': true,\n",
-    "      'wrapAminoAcids': true,\n",
-    "      'charsPerLine': 100,\n",
-    "      'toolbar': false,\n",
-    "      'search': false,\n",
-    "      'sequenceMaxHeight': '400px',\n",
-    "      'badge': false\n",
-    "    });\n",
-    "    window.cov_", div_id, " = [", coverage_str, "];\n",
-    "    window.leg_", div_id, " = [", legend_str, "];\n",
-    "    if (window.cov_", div_id, ".length > 0) window.seq_", div_id, ".coverage(window.cov_", div_id, ");\n",
-    "    if (window.leg_", div_id, ".length > 0) window.seq_", div_id, ".addLegend(window.leg_", div_id, ");\n",
-    "    \n",
-    "    document.getElementById('", div_id, "').addEventListener('mouseup', function() {\n",
-    "      setTimeout(function() {\n",
-    "        if (window.cov_", div_id, ".length > 0) window.seq_", div_id, ".coverage(window.cov_", div_id, ");\n",
-    "      }, 50);\n",
-    "    });\n",
-    "  }\n",
-    "  if (typeof Sequence === 'undefined') {\n",
-    "    var script = document.createElement('script');\n",
-    "    script.src = 'https://cdn.jsdelivr.net/gh/calipho-sib/sequence-viewer@273910bf9152e31350c45a5e404342f7dbde70fb/dist/sequence-viewer.min.js';\n",
-    "    script.onload = function() { setTimeout(renderSeq_", div_id, ", 150); };\n",
-    "    document.head.appendChild(script);\n",
-    "  } else {\n",
-    "    setTimeout(renderSeq_", div_id, ", 150);\n",
-    "  }\n",
-    "</script>"
+    css,
+    '<div id="', esc(div_id), '" class="wtb-seq" style="--wtb-num-w:', nchar(max(line_numbers)), 'ch;" data-sequence="', esc(sequence), '">',
+    '<div class="wtb-seq-title">', esc(seq_title), "</div>",
+    '<div class="wtb-seq-box">', lines_html, "</div>",
+    legend_html,
+    "</div>"
   )
 
   return(shiny::HTML(html_code))

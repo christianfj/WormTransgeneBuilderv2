@@ -5,7 +5,7 @@ app with a mouse click. Everything runs on your own computer: your sequences are
 server that someone has to keep running.
 
 **You need:** a Windows, Mac or Linux computer with at least 8 GB of memory and about 5 GB of free disk space, an internet
-connection for the first download (about 500 MB), and the free program **Docker Desktop** (step 1).
+connection for the first download (about 500 MB; afterwards the app works without internet), and the free program **Docker Desktop** (step 1).
 
 ## 1. Install Docker Desktop (once)
 
@@ -40,9 +40,6 @@ docker run -d --name wormtransgenebuilder -p 3838:3838 ghcr.io/christianfj/wormt
    still works, a little slower, until a native version is published.)
 4. Open your web browser (Chrome, Firefox, Safari or Edge) and go to **<http://localhost:3838>**. After a few seconds you should see
    the WormTransgeneBuilder page. The **About** tab shows the version.
-
-The app needs an internet connection to draw the colored sequence display (it loads a small display library). The calculations
-themselves run on your computer.
 
 ## 3. Use it
 
@@ -83,7 +80,6 @@ All versions are listed on the GitHub page, and every version is archived on Zen
 | `port is already allocated` or `address already in use` | Another program uses port 3838. Use another number for the first one, for example `-p 8080:3838`, and open `http://localhost:8080` instead. |
 | `The container name "/wormtransgenebuilder" is already in use` | It is already installed. Start it in Docker Desktop (Containers, triangle button), or remove it with `docker rm -f wormtransgenebuilder` and run the command again. |
 | The page does not open | Wait 20 seconds and reload. In Docker Desktop, check that the container is *Running*, and look at its **Logs** for the line `Listening on http://0.0.0.0:3838`. |
-| The colored sequence does not appear | You are offline, or a firewall blocks `cdn.jsdelivr.net`. Connect to the internet (see the note in step 2). |
 | It is slow, or a design with 20 kb fails | In Docker Desktop, open **Settings, Resources** and give Docker at least 4 GB of memory (6 GB or more is better), then *Apply & restart*. |
 | The download of the app fails at your institution | The network may block the download site (`ghcr.io`). Download the saved copy of the image from the Zenodo page instead and load it with `docker load` (see [REPRODUCIBILITY.md](REPRODUCIBILITY.md)). |
 | On Windows: a message about WSL or virtualization | Follow Docker Desktop's instructions, restart the computer, and open Docker Desktop again. |

@@ -117,7 +117,7 @@ test_that("the 'Force in reading frame' tick box in the app decides whether intr
       session$setInputs(actionSeq = 1)
       html <<- as.character(output$opt_sequence_viewer$html)
     })
-    seq <- gsub("\\n", "", sub(".*new Sequence\\('([^']*)'\\).*", "\\1", gsub("\\n", "", html)))
+    seq <- viewer_sequence(html)
     first_lower <- regexpr("[acgt]", seq)[[1]]
     first_lower - 1                      # bases before the first intron
   }

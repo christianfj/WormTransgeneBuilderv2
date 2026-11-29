@@ -116,3 +116,5 @@ so 49 of its 54 fingerprints differ from the new baseline. Each difference was t
 | `export_genbank` | the comment now reads "GLO Score per codon" |
 
 The cases that did not change are the scores, recoding, restriction-site removal, ribosome-binding-site step and the viewer, as expected.
+
+*2026-11-29:* `generate_sequence_viewer` has a new fingerprint because the sequence display was rewritten (plain HTML and CSS, no JavaScript library; display only). Compare later runs with a run made after that change.

@@ -321,7 +321,7 @@ test_that("in the app, High expression + RBS is repeatable (a fixed seed is used
       session$setInputs(actionSeq = 1)
       html <<- as.character(output$opt_sequence_viewer$html)
     })
-    gsub("\n", "", sub(".*new Sequence\\('([^']*)'\\).*", "\\1", gsub("\n", "", html)))
+    viewer_sequence(html)
   }
   expect_identical(run(), run())
 })
