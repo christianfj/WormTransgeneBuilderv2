@@ -18,7 +18,7 @@ steps used for the public site (2026-11-26); host names and addresses are left o
 
 ```sh
 docker run -d --name wormtransgenebuilder --restart unless-stopped --memory 6g \
-  -p 127.0.0.1:3839:3838 ghcr.io/christianfj/wormtransgenebuilderv2:v2.0.0
+  -p 127.0.0.1:3839:3838 ghcr.io/christianfj/wormtransgenebuilderv2:v2.0.1
 ```
 
 * `--restart unless-stopped` starts it again after a reboot or a crash.

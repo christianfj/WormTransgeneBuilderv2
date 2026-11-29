@@ -123,8 +123,8 @@ jobs:
           {
             echo "Image: ${image}:${version}"
             grep -E "^Digest:" index.txt | head -1
-            echo "Per architecture:"
-            grep -E "Name:|Platform:" index.txt | grep -B1 -E "linux/(amd64|arm64)$" | grep -E "Name:|Platform:"
+            echo "Per architecture (platform, image@digest):"
+            awk '/Name:/ {n=$2} /Platform:/ && ($2=="linux/amd64" || $2=="linux/arm64") {print $2, n}' index.txt
           } > "wormtransgenebuilder-${version}-image-digest.txt"
           cat "wormtransgenebuilder-${version}-image-digest.txt"
 
