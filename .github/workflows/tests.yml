@@ -29,6 +29,7 @@ jobs:
           printf 'Acquire::Retries "5";\nAcquire::http::Timeout "30";\nAcquire::https::Timeout "30";\n' | sudo tee /etc/apt/apt.conf.d/80-retries
 
       - name: Get RNAfold 2.7.2 from the Dockerfile's ViennaRNA stage
+        timeout-minutes: 15
         run: |
           docker build --target viennarna -t viennarna-stage .
           id=$(docker create viennarna-stage)
