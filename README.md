@@ -80,6 +80,7 @@ A manuscript is in preparation. Until it is available, please cite the software 
 archived on Zenodo with a DOI.
 
 * **To cite the software in general** (this DOI always points to the latest version): [10.5281/zenodo.23395184](https://doi.org/10.5281/zenodo.23395184)
+* **To cite version 2.0.1 exactly** (released 2026-11-30): [10.5281/zenodo.24682590](https://doi.org/10.5281/zenodo.24682590)
 * **To cite version 2.0.0 exactly** (released 2026-10-14, archived 2026-10-15): [10.5281/zenodo.23395185](https://doi.org/10.5281/zenodo.23395185)
 
 ## Authors and licence

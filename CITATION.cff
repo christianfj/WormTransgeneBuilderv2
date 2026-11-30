@@ -3,12 +3,15 @@ message: "If you use this software, please cite it as below. A manuscript descri
 title: "WormTransgeneBuilder: an online app for comprehensive C. elegans transgene design"
 type: software
 version: 2.0.1
-date-released: 2026-11-29
+date-released: 2026-11-30
 license: GPL-3.0-only
 repository-code: "https://github.com/christianfj/WormTransgeneBuilderv2"
 url: "https://www.wormbuilder.org/transgenebuilder/"
 doi: 10.5281/zenodo.23395184
 identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24682590
+    description: "Version 2.0.1"
   - type: doi
     value: 10.5281/zenodo.23395185
     description: "Version 2.0.0"
