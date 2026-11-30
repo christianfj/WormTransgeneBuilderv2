@@ -14,9 +14,9 @@ ARG R_IMAGE=rocker/r-ver:4.5.3@sha256:c3f39b365d1077fe24f8e9ab2742e352b6d3950897
 FROM ${R_IMAGE} AS viennarna
 ARG VIENNARNA_VERSION=2.7.2
 ARG VIENNARNA_SHA256=1ab5f4a4f76fc85a2243546088e45f5d85f2d7a56cc656e969b005cce9bfab5f
-RUN apt-get -o Acquire::Retries=5 update && apt-get -o Acquire::Retries=5 install -y --no-install-recommends curl ca-certificates pkg-config \
+RUN apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update && apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y --no-install-recommends curl ca-certificates pkg-config \
  && rm -rf /var/lib/apt/lists/* \
- && curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors -o /tmp/ViennaRNA.tar.gz \
+ && curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors --connect-timeout 30 --max-time 900 -o /tmp/ViennaRNA.tar.gz \
       "https://www.tbi.univie.ac.at/RNA/download/sourcecode/2_7_x/ViennaRNA-${VIENNARNA_VERSION}.tar.gz" \
  && echo "${VIENNARNA_SHA256}  /tmp/ViennaRNA.tar.gz" | sha256sum -c - \
  && tar -xzf /tmp/ViennaRNA.tar.gz -C /tmp \
@@ -32,7 +32,7 @@ FROM ${R_IMAGE}
 ARG CRAN_SNAPSHOT=https://p3m.dev/cran/__linux__/noble/2026-09-30
 
 # ViennaRNA's run-time library (libgomp1), libuv (used by the R package fs), and curl for the health check.
-RUN apt-get -o Acquire::Retries=5 update && apt-get -o Acquire::Retries=5 install -y --no-install-recommends libgomp1 libuv1t64 curl \
+RUN apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update && apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y --no-install-recommends libgomp1 libuv1t64 curl \
  && rm -rf /var/lib/apt/lists/*
 # RNAfold is a single program (its library is built into it), so only that file is copied.
 COPY --from=viennarna /opt/viennarna/bin/RNAfold /usr/local/bin/RNAfold
