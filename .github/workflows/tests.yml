@@ -24,6 +24,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Make package downloads retry (a slow or failing mirror must not fail the whole run)
+        run: |
+          printf 'Acquire::Retries "5";\nAcquire::http::Timeout "30";\nAcquire::https::Timeout "30";\n' | sudo tee /etc/apt/apt.conf.d/80-retries
+
       - name: Get RNAfold 2.7.2 from the Dockerfile's ViennaRNA stage
         run: |
           docker build --target viennarna -t viennarna-stage .
@@ -35,6 +39,7 @@ jobs:
           RNAfold --version
 
       - name: System libraries that some R packages need at run time
+        timeout-minutes: 10
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends cmake libcurl4-openssl-dev libssl-dev libxml2-dev \
